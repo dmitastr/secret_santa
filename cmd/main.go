@@ -7,6 +7,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/dmitastr/secret_santa/internal/config"
 	"github.com/dmitastr/secret_santa/internal/handlers"
 	"github.com/dmitastr/secret_santa/internal/logging"
 	"github.com/dmitastr/secret_santa/internal/repository"
@@ -29,7 +30,15 @@ func main() {
 	}
 
 	token := os.Getenv("TOKEN")
-	santaRepo := repository.NewRepo()
+	dbPath := os.Getenv("DB_PATH")
+	cfg := &config.Config{
+		TgToken: token,
+		DBPath:  dbPath,
+	}
+	santaRepo, err := repository.NewSQLiteDS(ctx, cfg, log)
+	if err != nil {
+		log.WithError(err).Fatal("Error connecting to SQLite")
+	}
 	santaService := service.NewService(santaRepo, log)
 	santaHandler := handlers.NewHandler(santaService, nil)
 
