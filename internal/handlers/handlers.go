@@ -3,11 +3,11 @@ package handlers
 import (
 	"context"
 	"fmt"
-	"log"
 
 	"github.com/dmitastr/secret_santa/internal/service"
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
+	"github.com/sirupsen/logrus"
 )
 
 var texts = map[service.Step]string{
@@ -23,10 +23,11 @@ type Service interface {
 
 type Handler struct {
 	santaService Service
+	log          *logrus.Logger
 }
 
-func NewHandler(santaService Service) *Handler {
-	return &Handler{santaService}
+func NewHandler(santaService Service, log *logrus.Logger) *Handler {
+	return &Handler{santaService: santaService, log: log}
 }
 
 func (h *Handler) StartHandle(ctx context.Context, b *bot.Bot, update *models.Update) {
@@ -34,7 +35,7 @@ func (h *Handler) StartHandle(ctx context.Context, b *bot.Bot, update *models.Up
 		ChatID: update.Message.Chat.ID,
 		Text:   "Uuk",
 	}); err != nil {
-		log.Printf("send message to user %d failed: %v", update.Message.From.ID, err)
+		h.log.WithError(err).Printf("send message to user %d failed: %v", update.Message.From.ID, err)
 	}
 }
 
@@ -50,7 +51,7 @@ func (h *Handler) AddEventHandle(ctx context.Context, b *bot.Bot, update *models
 		ChatID: update.Message.Chat.ID,
 		Text:   msg,
 	}); err != nil {
-		log.Printf("send message to user %d failed: %v", update.Message.From.ID, err)
+		h.log.WithError(err).Printf("send message to user %d failed: %v", update.Message.From.ID, err)
 	}
 }
 
@@ -73,7 +74,7 @@ func (h *Handler) MessageHandle(ctx context.Context, b *bot.Bot, update *models.
 		ChatID: update.Message.Chat.ID,
 		Text:   msg,
 	}); err != nil {
-		log.Printf("send message to user %d failed: %v", update.Message.From.ID, err)
+		h.log.WithError(err).Printf("send message to user %d failed: %v", update.Message.From.ID, err)
 	}
 
 }
