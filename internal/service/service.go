@@ -6,6 +6,7 @@ import (
 
 	"github.com/dmitastr/secret_santa/internal/models/event"
 	"github.com/go-telegram/bot/models"
+	"github.com/sirupsen/logrus"
 )
 
 type stepHandler func(ctx context.Context, userID int64, text string, state *UserState) (StepResult, error)
@@ -18,10 +19,11 @@ type Service struct {
 	sessions *Sessions
 	steps    map[Step]stepHandler
 	repo     Repo
+	log      *logrus.Logger
 }
 
-func NewService(repo Repo) *Service {
-	s := &Service{sessions: &Sessions{states: make(map[int64]*UserState)}, repo: repo}
+func NewService(repo Repo, log *logrus.Logger) *Service {
+	s := &Service{sessions: &Sessions{states: make(map[int64]*UserState)}, repo: repo, log: log}
 	s.steps = map[Step]stepHandler{
 		StepTitle:       s.handleTitleStep,
 		StepDescription: s.handleDescriptionStep,
