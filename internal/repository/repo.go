@@ -14,7 +14,7 @@ func NewRepo() *MemRepo {
 	return &MemRepo{}
 }
 
-func (repo *MemRepo) AddEvent(ctx context.Context, e *event.Event) error {
+func (repo *MemRepo) AddEvent(ctx context.Context, e *event.Event) (*event.Event, error) {
 	fmt.Println("Adding event", e)
-	return nil
+	return nil, nil
 }
